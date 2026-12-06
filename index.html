@@ -95,6 +95,14 @@
   .who button:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--green-dark); }
   #mWho button.on { border-color: var(--navy); background: var(--navy); color: #fff; }
   .chip.who-chip { background: #f1eefb; color: #4b3c8a; }
+  #mgrModal { position: fixed; inset: 0; background: rgba(20, 24, 30, .55); display: flex; align-items: flex-start; justify-content: center; padding: 24px; overflow-y: auto; z-index: 10; }
+  #mgrModal .sheet { background: #fff; border-radius: 16px; padding: 24px; width: 100%; max-width: 620px; display: flex; flex-direction: column; gap: 10px; }
+  #mgrModal h2 { margin: 0 0 4px; }
+  #mgrModal label { font-weight: 700; margin-top: 8px; }
+  .seg button.on[data-s="seen"] { border-color: #1d4e89; background: #1d4e89; color: #fff; }
+  .chip.mgr-seen { background: #e7f1fb; color: #1d4e89; font-weight: 700; }
+  .chip.mgr-done { background: #1d4e89; color: #fff; font-weight: 700; }
+  #log .mgrnote { margin-top: 6px; padding: 8px 12px; background: #eef4fb; border-left: 4px solid #1d4e89; border-radius: 6px; white-space: pre-wrap; line-height: 1.45; }
   .mic.on { background: var(--red); border-color: var(--red); color: #fff; }
 
   #gear { position: fixed; right: 10px; bottom: 10px; border: none; background: transparent; color: #b5b0a6; font-size: 1.4rem; }
@@ -172,6 +180,24 @@
   </div>
 </div>
 
+<div id="mgrModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <h2 id="gTitle"></h2>
+    <p class="hint" id="gText" style="text-align:left"></p>
+    <div class="seg" id="gStatus">
+      <button type="button" data-s=""></button><button type="button" data-s="seen"></button><button type="button" data-s="done"></button>
+    </div>
+    <label for="gNote" id="gNoteLabel"></label>
+    <textarea id="gNote" rows="3"></textarea>
+    <button class="small-btn mic" id="gNoteMic" type="button" style="align-self:flex-start"></button>
+    <div class="row" style="margin-top:12px">
+      <button class="big-green" id="gSave" type="button"></button>
+      <button class="small-btn" id="gCancel" type="button"></button>
+    </div>
+    <p class="status err" id="gErr"></p>
+  </div>
+</div>
+
 <section class="panel" id="login" hidden>
   <h2>업무일지 · Cahier du bureau</h2>
   <p class="hint">사무실 구글 계정으로 로그인하세요. 이 기기에서는 한 번만 하면 됩니다.<br>Connectez-vous avec le compte Google du bureau (une seule fois sur cet appareil).</p>
@@ -224,6 +250,9 @@
       netErr: '음성 인식에 인터넷이 필요해요. 연결을 확인해 주세요.',
       wd: ['일', '월', '화', '수', '목', '금', '토'],
       date: function (y, m, d, w) { return m + '월 ' + d + '일 (' + w + ')'; },
+      mgrSeen: function (n) { return '👀 ' + n + ' 확인함'; }, mgrDone: function (n) { return '✅ ' + n + ' 처리함'; },
+      mgrBtn: '✔ 확인 표시', mgrTitle: '확인 표시 · 사무실에 보입니다', mgrOpts: { '': '표시 없음', seen: '확인함', done: '내가 처리함' },
+      mgrNoteLabel: '메모 (사무실에 보일 내용, 예: 캘린더에 넣었어요)', mgrSaved: '표시했습니다 ✓',
       loggedAs: '이 기기에 로그인된 계정', viewOn: '보기 전용으로 바꾸기 (녹음 버튼 숨김)', viewOff: '녹음 버튼 다시 보이기',
       logout: '이 기기에서 로그아웃', logoutQ: '이 기기에서 로그아웃할까요? 다시 쓰려면 구글 로그인을 해야 합니다.', close: '닫기'
     },
@@ -256,6 +285,9 @@
       netErr: 'La reconnaissance vocale a besoin d’internet. Vérifiez la connexion.',
       wd: ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'],
       date: function (y, m, d, w) { return w + ' ' + d + '/' + m; },
+      mgrSeen: function (n) { return '👀 Vu par ' + n; }, mgrDone: function (n) { return '✅ Traité par ' + n; },
+      mgrBtn: '✔ Marquer', mgrTitle: 'Marquer · visible par le bureau', mgrOpts: { '': 'Aucune marque', seen: 'Vu', done: 'Je m’en occupe / fait' },
+      mgrNoteLabel: 'Note (visible par le bureau, ex. : ajouté au calendrier)', mgrSaved: 'Marqué ✓',
       loggedAs: 'Compte connecté sur cet appareil', viewOn: 'Passer en lecture seule (cacher le bouton)', viewOff: 'Afficher à nouveau le bouton',
       logout: 'Se déconnecter de cet appareil', logoutQ: 'Se déconnecter ? Il faudra se reconnecter avec Google.', close: 'Fermer'
     }
@@ -310,7 +342,7 @@
         return;
       }
       store(CFG_KEY, { session: d.session, email: d.email, office: d.office, officeName: d.officeName,
-                       offices: d.offices, staff: d.staff, lang: d.lang, view: false });
+                       offices: d.offices, staff: d.staff, lang: d.lang, manager: !!d.manager, managerName: d.managerName, view: false });
       location.reload();
     }).catch(function () {
       $('loginErr').className = 'status err'; $('loginErr').textContent = '인터넷 연결을 확인해 주세요. · Vérifiez la connexion.';
@@ -359,6 +391,7 @@
   $('mNoteLabel').textContent = T.fNote; $('mWhoLabel').textContent = T.fWho; $('whoTitle').textContent = T.whoTitle; $('mSave').textContent = T.save; $('mCancel').textContent = T.cancel;
   Array.prototype.forEach.call($('mStatus').children, function (b) { b.textContent = T.st[b.getAttribute('data-s')]; });
   $('app').hidden = false;
+  if (cfg.manager) { cfg.view = true; $('viewToggle').hidden = true; }
   if (cfg.view) $('recordPanel').hidden = true;
 
   function setStatus(msg, kind) { var s = $('status'); s.textContent = msg || ''; s.className = 'status' + (kind ? ' ' + kind : ''); }
@@ -535,15 +568,16 @@
   // =========================================================
   // 기록 보기: 날짜별 / 다른 사무실 / 처리할 일
   // =========================================================
-  var view = { office: cfg.office, date: ymd(new Date()), open: false };
+  var view = { office: cfg.manager ? 'ALL' : cfg.office, date: ymd(new Date()), open: false };
   var server = { entries: [], openCount: 0, loaded: false, error: '' };
 
   function officeName(code) { return (cfg.offices && cfg.offices[code]) || code; }
 
   function renderBars() {
     var bar = $('officeBar'); bar.textContent = '';
-    var codes = [cfg.office].concat(Object.keys(cfg.offices || {}).filter(function (c) { return c !== cfg.office; }));
-    if (codes.length > 1) codes.push('ALL');
+    var codes = cfg.manager ? ['ALL'].concat(Object.keys(cfg.offices || {}))
+      : [cfg.office].concat(Object.keys(cfg.offices || {}).filter(function (c) { return c !== cfg.office; }));
+    if (!cfg.manager && codes.length > 1) codes.push('ALL');
     codes.forEach(function (c) {
       var label = c === cfg.office ? T.ours : c === 'ALL' ? T.all : officeName(c);
       var b = el('button', 'small-btn' + (!view.open && view.office === c ? ' on' : ''), label); b.type = 'button';
@@ -581,6 +615,8 @@
           list.push({ id: q.id, date: q.date, time: hm(q.recordedAt), text: q.text, status: q.status, note: q.note,
                       officeCode: q.office, officeName: officeName(q.office), edited: '', author: q.author || '', handler: '', pending: true });
         }
+      } else if (q.op === 'mark') {
+        list.forEach(function (e) { if (e.id === q.id) { e.mgr = q.mgr; e.mgrNote = q.mgrNote; e.pending = true; } });
       } else if (q.op === 'update') {
         list.forEach(function (e) { if (e.id === q.id) { e.text = q.text; e.status = q.status; e.note = q.note; e.edited = hm(q.editedAt); e.handler = q.handler || ''; e.pending = true; } });
       }
@@ -604,14 +640,21 @@
       if (view.office !== cfg.office || view.open && view.office === 'ALL') meta.appendChild(el('span', 'chip office', e.officeName || officeName(e.officeCode)));
       if (e.status) meta.appendChild(el('span', 'chip ' + e.status, T.st[e.status]));
       if (e.author) meta.appendChild(el('span', 'chip who-chip', T.author(e.author)));
+      if (e.mgr === 'seen') meta.appendChild(el('span', 'chip mgr-seen', T.mgrSeen(cfg.managerName || '')));
+      if (e.mgr === 'done') meta.appendChild(el('span', 'chip mgr-done', T.mgrDone(cfg.managerName || '')));
       if (e.pending) meta.appendChild(el('span', 'chip wait', T.waiting));
       li.appendChild(meta);
       li.appendChild(el('div', 'text', e.text));
       if (e.note) li.appendChild(el('div', 'note', (e.handler ? T.handled(e.handler) : T.notePrefix) + e.note));
       else if (e.handler) li.appendChild(el('div', 'note', T.handledOnly(e.handler)));
+      if (e.mgrNote) li.appendChild(el('div', 'mgrnote', (cfg.managerName || '') + ': ' + e.mgrNote));
       if (e.edited) li.appendChild(el('div', 'edited', T.edited(e.edited.length > 5 ? e.edited.slice(5).replace('-', '/') : e.edited)));
       var act = el('div', 'actions');
-      if (e.officeCode === cfg.office) {
+      if (cfg.manager) {
+        var mb = el('button', 'small-btn', T.mgrBtn); mb.type = 'button';
+        mb.onclick = function () { openMgr(e); };
+        act.appendChild(mb);
+      } else if (e.officeCode === cfg.office) {
         var eb = el('button', 'small-btn', T.edit); eb.type = 'button';
         eb.onclick = function () { openEdit(e); };
         act.appendChild(eb);
@@ -639,7 +682,7 @@
       server.loaded = true;
       if (!data.ok) { server.entries = []; server.error = (data.error === 'auth' || data.error === 'notallowed') ? T.configErr : T.loadFail; renderLog(); return; }
       var changed = false;
-      ['offices', 'staff', 'officeName', 'lang'].forEach(function (k) {
+      ['offices', 'staff', 'officeName', 'lang', 'manager', 'managerName'].forEach(function (k) {
         if (data[k] !== undefined && JSON.stringify(data[k]) !== JSON.stringify(cfg[k])) { cfg[k] = data[k]; changed = true; }
       });
       if (changed) { store(CFG_KEY, cfg); $('title').textContent = cfg.officeName || T.title; }
@@ -662,20 +705,21 @@
     });
     $('mWhoLabel').hidden = box.hidden = !names.length;
   }
-  function micFor(btn, ta) {
+  function micFor(btn, ta, errEl) {
+    errEl = errEl || $('mErr');
     var base = '';
     function join(t) { return (base && t ? base + ' ' + t : base || t || ''); }
     var dd = dictation(function (t, i) { ta.value = join(t + (i ? ' ' + i : '')); },
       function (t, err) {
         btn.textContent = T.dictate; btn.classList.remove('on'); ta.value = join(t);
-        if (err === 'mic') $('mErr').textContent = T.micDenied;
-        else if (err === 'support') $('mErr').textContent = T.noSupport;
-        else if (err === 'net') $('mErr').textContent = T.netErr;
+        if (err === 'mic') errEl.textContent = T.micDenied;
+        else if (err === 'support') errEl.textContent = T.noSupport;
+        else if (err === 'net') errEl.textContent = T.netErr;
       });
     btn.textContent = T.dictate; btn.hidden = !SR;
     btn.onclick = function () {
       if (dd.on) dd.stop();
-      else if (dd.done) { base = ta.value.trim(); $('mErr').textContent = ''; if (dd.start()) { btn.textContent = T.dictStop; btn.classList.add('on'); } }
+      else if (dd.done) { base = ta.value.trim(); errEl.textContent = ''; if (dd.start()) { btn.textContent = T.dictStop; btn.classList.add('on'); } }
     };
     return dd;
   }
@@ -703,11 +747,39 @@
     enqueue(item, T.saved);
   };
 
+  // ----- 책임자 확인 표시 창 -----
+  var marking = null, markStatus = '';
+  var mgrMic = micFor($('gNoteMic'), $('gNote'), $('gErr'));
+  $('gTitle').textContent = T.mgrTitle; $('gNoteLabel').textContent = T.mgrNoteLabel;
+  $('gSave').textContent = T.save; $('gCancel').textContent = T.cancel;
+  Array.prototype.forEach.call($('gStatus').children, function (b) {
+    b.textContent = T.mgrOpts[b.getAttribute('data-s')];
+    b.onclick = function () { markStatus = b.getAttribute('data-s'); paintMark(); };
+  });
+  function paintMark() { Array.prototype.forEach.call($('gStatus').children, function (b) { b.classList.toggle('on', b.getAttribute('data-s') === markStatus); }); }
+  function openMgr(e) {
+    marking = e; markStatus = e.mgr || (e.mgrNote ? '' : 'seen');
+    $('gText').textContent = (e.officeName || officeName(e.officeCode)) + ' · ' + e.date.slice(5).replace('-', '/') + ' ' + e.time + '\n' + e.text;
+    $('gText').style.whiteSpace = 'pre-wrap';
+    $('gNote').value = e.mgrNote || ''; $('gErr').textContent = '';
+    paintMark(); $('mgrModal').hidden = false;
+  }
+  function closeMgr() { if (mgrMic.on) mgrMic.stop(); $('mgrModal').hidden = true; marking = null; }
+  $('gCancel').onclick = closeMgr;
+  $('mgrModal').addEventListener('click', function (ev) { if (ev.target === $('mgrModal')) closeMgr(); });
+  $('gSave').onclick = function () {
+    if (!marking) return;
+    var item = { op: 'mark', id: marking.id, mgr: markStatus, mgrNote: $('gNote').value.trim(), at: Date.now() };
+    closeMgr();
+    enqueue(item, T.mgrSaved);
+  };
+
   // ----- 시작 -----
   loadLog();
   if (queue.length) flush();
-  setInterval(function () { if (!mainDict.on && $('modal').hidden && navigator.onLine) loadLog(); }, 2 * 60000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && !mainDict.on && $('modal').hidden) loadLog(); });
+  function idle() { return !mainDict.on && $('modal').hidden && $('mgrModal').hidden; }
+  setInterval(function () { if (idle() && navigator.onLine) loadLog(); }, 2 * 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && idle()) loadLog(); });
 })();
 </script>
 </body>

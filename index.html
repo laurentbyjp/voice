@@ -13,6 +13,16 @@
   };
   // =======================================
 </script>
+<script>
+  // 화면에 오류가 생기면 빈 화면 대신 이유를 보여 줌
+  window.addEventListener('error', function (e) {
+    var b = document.getElementById('fatal');
+    if (!b) { b = document.createElement('div'); b.id = 'fatal';
+      b.style.cssText = 'margin:24px;padding:16px;border:2px solid #b3261e;border-radius:12px;background:#fff;color:#b3261e;font:16px/1.5 sans-serif;white-space:pre-wrap';
+      (document.body || document.documentElement).appendChild(b); }
+    b.textContent += '화면 오류가 생겼어요. 이 글을 찍어서 보내 주세요.\n' + (e.message || e) + (e.lineno ? ' (줄 ' + e.lineno + ')' : '') + '\n\n';
+  });
+</script>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <style>
   :root {
@@ -294,6 +304,10 @@
   };
 
   var CFG_KEY = 'voiceReport.session', Q_KEY = 'voiceReport.queue2';
+  if (!window.APP_CONFIG || !/^https:\/\/script\.google\.com\/.+\/exec$/.test(window.APP_CONFIG.SCRIPT_URL || '') ||
+      !/\.apps\.googleusercontent\.com$/.test(window.APP_CONFIG.CLIENT_ID || '')) {
+    throw new Error('index.html 맨 위 설정 두 줄(SCRIPT_URL, CLIENT_ID)을 확인해 주세요.');
+  }
   var SCRIPT_URL = window.APP_CONFIG.SCRIPT_URL, CLIENT_ID = window.APP_CONFIG.CLIENT_ID;
   function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }

@@ -20,7 +20,7 @@
     if (!b) { b = document.createElement('div'); b.id = 'fatal';
       b.style.cssText = 'margin:24px;padding:16px;border:2px solid #b3261e;border-radius:12px;background:#fff;color:#b3261e;font:16px/1.5 sans-serif;white-space:pre-wrap';
       (document.body || document.documentElement).appendChild(b); }
-    b.textContent += '화면 오류가 생겼어요. 이 글을 찍어서 보내 주세요.\n' + (e.message || e) + (e.lineno ? ' (줄 ' + e.lineno + ')' : '') + '\n\n';
+    b.textContent += 'Erreur d’affichage. Prenez une photo de ce message et envoyez-la au responsable.\n' + (e.message || e) + (e.lineno ? ' (ligne ' + e.lineno + ')' : '') + '\n\n';
   });
 </script>
 <script src="https://accounts.google.com/gsi/client" async></script>
@@ -57,6 +57,8 @@
   .small-btn { font-size: 1rem; padding: 10px 18px; border-radius: 999px; border: 2px solid var(--navy); background: #fff; color: var(--navy); }
   .small-btn.on, .small-btn.primary { background: var(--navy); color: #fff; }
   .small-btn:disabled { opacity: .35; }
+  .small-btn.resolve { border-color: var(--green); color: var(--green); font-weight: 700; }
+  .small-btn.totodo { border-color: #a36a00; color: #a36a00; }
   .big-green { font-size: 1.3rem; font-weight: 700; padding: 16px 34px; border-radius: 14px; border: none;
     background: var(--green); color: #fff; box-shadow: 0 4px 0 var(--green-dark); }
   textarea { width: 100%; font: inherit; font-size: 1.15rem; line-height: 1.5; padding: 12px 14px;
@@ -71,6 +73,10 @@
 
   .log-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
   .date-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .hist-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .hist-bar input { flex: 1 1 180px; font: inherit; font-size: 1rem; padding: 10px 14px; border: 2px solid var(--line); border-radius: 999px; }
+  #log li.dayhead { margin-top: 10px; padding: 8px 2px 4px; font-weight: 700; font-size: 1.05rem; color: var(--navy); border-bottom: 2px solid var(--navy); }
+  #log li.summary { color: var(--quiet); font-size: .95rem; padding: 4px 2px 8px; }
   .date-bar .label { font-size: 1.2rem; font-weight: 700; min-width: 8.5em; text-align: center; }
   .arrow { font-size: 1.1rem; width: 52px; height: 48px; border-radius: 12px; border: 2px solid var(--navy); background: #fff; color: var(--navy); }
   .arrow:disabled { opacity: .3; }
@@ -163,6 +169,13 @@
       <button class="arrow" id="nextDay" type="button" aria-label="다음 날">▶</button>
       <button class="small-btn" id="todayBtn" type="button"></button>
     </div>
+    <div class="hist-bar" id="histBar" hidden>
+      <button class="small-btn" type="button" data-days="7"></button>
+      <button class="small-btn" type="button" data-days="30"></button>
+      <button class="small-btn" type="button" data-days="90"></button>
+      <input id="histQ" type="search" autocomplete="off">
+      <button class="small-btn primary" id="histGo" type="button"></button>
+    </div>
     <ul id="log"></ul>
   </section>
 </main>
@@ -209,8 +222,8 @@
 </div>
 
 <section class="panel" id="login" hidden>
-  <h2>업무일지 · Cahier du bureau</h2>
-  <p class="hint">사무실 구글 계정으로 로그인하세요. 이 기기에서는 한 번만 하면 됩니다.<br>Connectez-vous avec le compte Google du bureau (une seule fois sur cet appareil).</p>
+  <h2>Cahier du bureau</h2>
+  <p class="hint">Connectez-vous avec le compte Google du bureau.<br>Il suffit de le faire une seule fois sur cet appareil.</p>
   <div id="gbtn"></div>
   <p class="status err" id="loginErr"></p>
 </section>
@@ -246,6 +259,9 @@
       queued: '인터넷이 끊겨 저장해 두었어요. 연결되면 자동으로 보냅니다.',
       pending: function (n) { return '보내지 못한 기록 ' + n + '건 · 자동으로 다시 보냅니다'; },
       configErr: '로그인이 풀렸어요. 다시 로그인해 주세요.',
+      hist: '지난 기록', lastDays: function (n) { return '최근 ' + n + '일'; }, searchPh: '이름이나 단어로 찾기', searchGo: '🔍 찾기',
+      emptyHist: '이 기간에 해당하는 기록이 없습니다.', histSum: function (n, d, q) { return '최근 ' + d + '일' + (q ? ' · "' + q + '"' : '') + ' · ' + n + '건'; },
+      capped: '(최근 500건까지만 보여요. 기간을 줄이거나 검색해 보세요.)',
       ours: '우리 사무실', all: '전체', openOnly: function (n) { return '처리할 일' + (n ? ' (' + n + ')' : ''); },
       today: '오늘', empty: '이날 기록이 없습니다.', emptyOpen: '처리할 일이 없습니다. 👍',
       loading: '불러오는 중…', loadFail: '기록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.',
@@ -260,6 +276,7 @@
       netErr: '음성 인식에 인터넷이 필요해요. 연결을 확인해 주세요.',
       wd: ['일', '월', '화', '수', '목', '금', '토'],
       date: function (y, m, d, w) { return m + '월 ' + d + '일 (' + w + ')'; },
+      resolve: '✅ 해결됨', toTodo: '📌 할 일로', resolvedMsg: '해결됨으로 표시했습니다 ✓', todoMsg: '처리할 일로 표시했습니다 ✓',
       mgrSeen: function (n) { return '👀 ' + n + ' 확인함'; }, mgrDone: function (n) { return '✅ ' + n + ' 처리함'; },
       mgrBtn: '✔ 확인 표시', mgrTitle: '확인 표시 · 사무실에 보입니다', mgrOpts: { '': '표시 없음', seen: '확인함', done: '내가 처리함' },
       mgrNoteLabel: '메모 (사무실에 보일 내용, 예: 캘린더에 넣었어요)', mgrSaved: '표시했습니다 ✓',
@@ -281,6 +298,9 @@
       queued: 'Pas d’internet : message gardé. Il partira tout seul dès le retour de la connexion.',
       pending: function (n) { return n + ' message(s) en attente · nouvel envoi automatique'; },
       configErr: 'Session expirée. Reconnectez-vous.',
+      hist: 'Historique', lastDays: function (n) { return n + ' derniers jours'; }, searchPh: 'Chercher un nom ou un mot', searchGo: '🔍 Chercher',
+      emptyHist: 'Aucun message sur cette période.', histSum: function (n, d, q) { return d + ' derniers jours' + (q ? ' · « ' + q + ' »' : '') + ' · ' + n; },
+      capped: '(Seuls les 500 derniers sont affichés. Réduisez la période ou cherchez.)',
       ours: 'Notre bureau', all: 'Tous', openOnly: function (n) { return 'À traiter' + (n ? ' (' + n + ')' : ''); },
       today: 'Aujourd’hui', empty: 'Rien ce jour-là.', emptyOpen: 'Rien à traiter. 👍',
       loading: 'Chargement…', loadFail: 'Impossible de charger. Vérifiez la connexion.',
@@ -295,6 +315,7 @@
       netErr: 'La reconnaissance vocale a besoin d’internet. Vérifiez la connexion.',
       wd: ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'],
       date: function (y, m, d, w) { return w + ' ' + d + '/' + m; },
+      resolve: '✅ Résolu', toTodo: '📌 À traiter', resolvedMsg: 'Marqué comme résolu ✓', todoMsg: 'Marqué « à traiter » ✓',
       mgrSeen: function (n) { return '👀 Vu par ' + n; }, mgrDone: function (n) { return '✅ Traité par ' + n; },
       mgrBtn: '✔ Marquer', mgrTitle: 'Marquer · visible par le bureau', mgrOpts: { '': 'Aucune marque', seen: 'Vu', done: 'Je m’en occupe / fait' },
       mgrNoteLabel: 'Note (visible par le bureau, ex. : ajouté au calendrier)', mgrSaved: 'Marqué ✓',
@@ -306,7 +327,7 @@
   var CFG_KEY = 'voiceReport.session', Q_KEY = 'voiceReport.queue2';
   if (!window.APP_CONFIG || !/^https:\/\/script\.google\.com\/.+\/exec$/.test(window.APP_CONFIG.SCRIPT_URL || '') ||
       !/\.apps\.googleusercontent\.com$/.test(window.APP_CONFIG.CLIENT_ID || '')) {
-    throw new Error('index.html 맨 위 설정 두 줄(SCRIPT_URL, CLIENT_ID)을 확인해 주세요.');
+    throw new Error('Vérifiez les deux lignes de réglage en haut de index.html (SCRIPT_URL, CLIENT_ID).');
   }
   var SCRIPT_URL = window.APP_CONFIG.SCRIPT_URL, CLIENT_ID = window.APP_CONFIG.CLIENT_ID;
   function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -338,38 +359,39 @@
     location.reload();
   }
   function notAllowedMsg(email) {
-    return '이 계정(' + email + ')은 명단에 없습니다. 담당자에게 알려 주세요. · Ce compte n’est pas autorisé.';
+    return 'Ce compte (' + email + ') n’est pas autorisé. Prévenez le responsable.';
   }
   function waitGsi(cb, n) {
     n = n || 0;
     if (window.google && google.accounts && google.accounts.id) cb();
     else if (n < 100) setTimeout(function () { waitGsi(cb, n + 1); }, 100);
-    else $('loginErr').textContent = '구글 로그인 버튼을 불러오지 못했어요. 인터넷 연결을 확인해 주세요. · Vérifiez la connexion.';
+    else $('loginErr').textContent = 'Impossible d’afficher le bouton Google. Vérifiez la connexion internet.';
   }
   function onCredential(resp) {
-    $('loginErr').className = 'status'; $('loginErr').textContent = '확인 중… · Vérification…';
+    $('loginErr').className = 'status'; $('loginErr').textContent = 'Vérification…';
     api('login', { idToken: resp.credential }).then(function (d) {
       $('loginErr').className = 'status err';
       if (!d.ok) {
         $('loginErr').textContent = d.error === 'notallowed' ? notAllowedMsg(d.email)
-          : '로그인하지 못했어요. 다시 시도해 주세요. · Échec de connexion.';
+          : 'La connexion a échoué. Réessayez.';
         return;
       }
       store(CFG_KEY, { session: d.session, email: d.email, office: d.office, officeName: d.officeName,
                        offices: d.offices, staff: d.staff, lang: d.lang, manager: !!d.manager, managerName: d.managerName, view: false });
       location.reload();
     }).catch(function () {
-      $('loginErr').className = 'status err'; $('loginErr').textContent = '인터넷 연결을 확인해 주세요. · Vérifiez la connexion.';
+      $('loginErr').className = 'status err'; $('loginErr').textContent = 'Vérifiez la connexion internet.';
     });
   }
   function showLogin() {
     var prev = cfg || {};
     $('app').hidden = true; $('gear').hidden = true; $('login').hidden = false;
+    document.documentElement.lang = 'fr'; document.title = 'Cahier du bureau'; $('title').textContent = 'Cahier du bureau';
     if (prev.reason === 'notallowed') $('loginErr').textContent = notAllowedMsg(prev.email);
-    else if (prev.reason === 'auth') $('loginErr').textContent = '다시 로그인해 주세요. · Reconnectez-vous.';
+    else if (prev.reason === 'auth') $('loginErr').textContent = 'Veuillez vous reconnecter.';
     waitGsi(function () {
       google.accounts.id.initialize({ client_id: CLIENT_ID, callback: onCredential });
-      google.accounts.id.renderButton($('gbtn'), { theme: 'filled_blue', size: 'large', shape: 'pill', text: 'signin_with' });
+      google.accounts.id.renderButton($('gbtn'), { theme: 'filled_blue', size: 'large', shape: 'pill', text: 'signin_with', locale: 'fr' });
     });
   }
 
@@ -582,8 +604,18 @@
   // =========================================================
   // 기록 보기: 날짜별 / 다른 사무실 / 처리할 일
   // =========================================================
-  var view = { office: cfg.manager ? 'ALL' : cfg.office, date: ymd(new Date()), open: false };
-  var server = { entries: [], openCount: 0, loaded: false, error: '' };
+  var view = { office: cfg.manager ? 'ALL' : cfg.office, date: ymd(new Date()), mode: 'day', days: 30, q: '' };   // mode: day | open | recent
+  var server = { entries: [], openCount: 0, loaded: false, error: '', capped: false };
+  $('histQ').placeholder = T.searchPh; $('histGo').textContent = T.searchGo;
+  Array.prototype.forEach.call(document.querySelectorAll('#histBar [data-days]'), function (b) {
+    var n = Number(b.getAttribute('data-days')); b.textContent = T.lastDays(n);
+    b.onclick = function () { view.days = n; server.entries = []; loadLog(); };
+  });
+  function runSearch() { view.q = $('histQ').value.trim(); server.entries = []; loadLog(); }
+  $('histGo').onclick = runSearch;
+  $('histQ').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') runSearch(); });
+  function setMode(m) { view.mode = view.mode === m ? 'day' : m; server.entries = []; loadLog(); }
+  function since() { var d = new Date(); d.setDate(d.getDate() - (view.days - 1)); return ymd(d); }
 
   function officeName(code) { return (cfg.offices && cfg.offices[code]) || code; }
 
@@ -594,16 +626,23 @@
     if (!cfg.manager && codes.length > 1) codes.push('ALL');
     codes.forEach(function (c) {
       var label = c === cfg.office ? T.ours : c === 'ALL' ? T.all : officeName(c);
-      var b = el('button', 'small-btn' + (!view.open && view.office === c ? ' on' : ''), label); b.type = 'button';
-      b.onclick = function () { view.office = c; view.open = false; server.entries = []; loadLog(); };
+      var b = el('button', 'small-btn' + (view.office === c ? ' on' : ''), label); b.type = 'button';
+      b.onclick = function () { view.office = c; server.entries = []; loadLog(); };
       bar.appendChild(b);
     });
-    var o = el('button', 'small-btn' + (view.open ? ' on' : ''), T.openOnly(server.openCount)); o.type = 'button';
-    o.style.marginLeft = 'auto';
-    o.onclick = function () { view.open = !view.open; server.entries = []; loadLog(); };
+    var h = el('button', 'small-btn' + (view.mode === 'recent' ? ' on' : ''), '🗂 ' + T.hist); h.type = 'button';
+    h.style.marginLeft = 'auto';
+    h.onclick = function () { setMode('recent'); };
+    bar.appendChild(h);
+    var o = el('button', 'small-btn' + (view.mode === 'open' ? ' on' : ''), T.openOnly(Math.max(0, server.openCount + pendingOpenDelta()))); o.type = 'button';
+    o.onclick = function () { setMode('open'); };
     bar.appendChild(o);
 
-    $('dateBar').hidden = view.open;
+    $('dateBar').hidden = view.mode !== 'day';
+    $('histBar').hidden = view.mode !== 'recent';
+    Array.prototype.forEach.call(document.querySelectorAll('#histBar [data-days]'), function (b) {
+      b.classList.toggle('on', Number(b.getAttribute('data-days')) === view.days);
+    });
     var d = parseYmd(view.date);
     $('dateLabel').textContent = T.date(d.getFullYear(), d.getMonth() + 1, d.getDate(), T.wd[d.getDay()]);
     var today = ymd(new Date());
@@ -615,9 +654,30 @@
   $('nextDay').onclick = function () { shiftDay(1); };
   $('todayBtn').onclick = function () { view.date = ymd(new Date()); server.entries = []; loadLog(); };
 
+  // 아직 서버에 안 간 변경(해결됨, 할 일로)을 "처리할 일" 숫자에 바로 반영
+  function pendingOpenDelta() {
+    var delta = 0, now = {};
+    server.entries.forEach(function (e) { now[e.id] = e.status; });
+    queue.forEach(function (q) {
+      if (q.op === 'add') { if (q.status === 'todo' && !(q.id in now)) { delta++; now[q.id] = 'todo'; } return; }
+      if (!(q.id in now)) return;
+      var next = q.op === 'update' ? q.status : (q.mgr === 'done' && now[q.id] === 'todo' ? 'done' : now[q.id]);
+      delta += (next === 'todo' ? 1 : 0) - (now[q.id] === 'todo' ? 1 : 0);
+      now[q.id] = next;
+    });
+    return delta;
+  }
+
   function inView(e) {
     if (view.office !== 'ALL' && e.officeCode !== view.office) return false;
-    return view.open ? e.status === 'todo' : e.date === view.date;
+    if (view.mode === 'open') return e.status === 'todo';
+    if (view.mode === 'recent') {
+      if (e.date < since()) return false;
+      if (!view.q) return true;
+      var q = view.q.toLowerCase();
+      return [e.text, e.note, e.author, e.handler, e.mgrNote].some(function (x) { return String(x || '').toLowerCase().indexOf(q) >= 0; });
+    }
+    return e.date === view.date;
   }
 
   // 서버 기록 + 아직 못 보낸 기록/고침을 합쳐서 보여줌
@@ -630,9 +690,14 @@
                       officeCode: q.office, officeName: officeName(q.office), edited: '', author: q.author || '', handler: '', pending: true });
         }
       } else if (q.op === 'mark') {
-        list.forEach(function (e) { if (e.id === q.id) { e.mgr = q.mgr; e.mgrNote = q.mgrNote; e.pending = true; } });
+        list.forEach(function (e) {
+          if (e.id === q.id) {
+            e.mgr = q.mgr; e.mgrNote = q.mgrNote; e.pending = true;
+            if (q.mgr === 'done' && e.status === 'todo') { e.status = 'done'; e.handler = e.handler || cfg.managerName || ''; }
+          }
+        });
       } else if (q.op === 'update') {
-        list.forEach(function (e) { if (e.id === q.id) { e.text = q.text; e.status = q.status; e.note = q.note; e.edited = hm(q.editedAt); e.handler = q.handler || ''; e.pending = true; } });
+        list.forEach(function (e) { if (e.id === q.id) { if (q.text !== e.text || (q.note || '') !== (e.note || '')) e.edited = hm(q.editedAt); e.text = q.text; e.status = q.status; e.note = q.note; e.handler = q.handler || ''; e.pending = true; } });
       }
     });
     return list.filter(inView).sort(function (a, b) { return (b.date + b.time).localeCompare(a.date + a.time); });
@@ -643,15 +708,22 @@
     var ul = $('log'); ul.textContent = '';
     var list = mergedEntries();
     if (!list.length) {
-      ul.appendChild(el('li', 'empty', server.error || (!server.loaded ? T.loading : view.open ? T.emptyOpen : T.empty)));
+      ul.appendChild(el('li', 'empty', server.error || (!server.loaded ? T.loading
+        : view.mode === 'open' ? T.emptyOpen : view.mode === 'recent' ? T.emptyHist : T.empty)));
       return;
     }
     if (server.error) ul.appendChild(el('li', 'empty', server.error));
+    if (view.mode === 'recent') ul.appendChild(el('li', 'summary', T.histSum(list.length, view.days, view.q) + (server.capped ? ' ' + T.capped : '')));
+    var lastDay = '';
     list.forEach(function (e) {
+      if (view.mode === 'recent' && e.date !== lastDay) {      // 날짜별로 묶어서 보여 줌
+        lastDay = e.date; var dd = parseYmd(e.date);
+        ul.appendChild(el('li', 'dayhead', T.date(dd.getFullYear(), dd.getMonth() + 1, dd.getDate(), T.wd[dd.getDay()])));
+      }
       var li = el('li', 'entry');
       var meta = el('div', 'meta');
-      meta.appendChild(el('span', 'time', view.open ? e.date.slice(5).replace('-', '/') + ' ' + e.time : e.time));
-      if (view.office !== cfg.office || view.open && view.office === 'ALL') meta.appendChild(el('span', 'chip office', e.officeName || officeName(e.officeCode)));
+      meta.appendChild(el('span', 'time', view.mode === 'open' ? e.date.slice(5).replace('-', '/') + ' ' + e.time : e.time));
+      if (view.office !== cfg.office || view.mode !== 'day' && view.office === 'ALL') meta.appendChild(el('span', 'chip office', e.officeName || officeName(e.officeCode)));
       if (e.status) meta.appendChild(el('span', 'chip ' + e.status, T.st[e.status]));
       if (e.author) meta.appendChild(el('span', 'chip who-chip', T.author(e.author)));
       if (e.mgr === 'seen') meta.appendChild(el('span', 'chip mgr-seen', T.mgrSeen(cfg.managerName || '')));
@@ -664,6 +736,15 @@
       if (e.mgrNote) li.appendChild(el('div', 'mgrnote', (cfg.managerName || '') + ': ' + e.mgrNote));
       if (e.edited) li.appendChild(el('div', 'edited', T.edited(e.edited.length > 5 ? e.edited.slice(5).replace('-', '/') : e.edited)));
       var act = el('div', 'actions');
+      if (e.status === 'todo' && (cfg.manager || e.officeCode === cfg.office)) {
+        var rs = el('button', 'small-btn resolve', T.resolve); rs.type = 'button';
+        rs.onclick = function () { setTodo(e, false); };
+        act.appendChild(rs);
+      } else if (!e.status && !cfg.manager && e.officeCode === cfg.office) {
+        var td = el('button', 'small-btn totodo', T.toTodo); td.type = 'button';
+        td.onclick = function () { setTodo(e, true); };
+        act.appendChild(td);
+      }
       if (cfg.manager) {
         var mb = el('button', 'small-btn', T.mgrBtn); mb.type = 'button';
         mb.onclick = function () { openMgr(e); };
@@ -686,12 +767,22 @@
     });
   }
 
+  // 한 번 눌러서 "처리할 일" 표시/해결
+  function setTodo(e, todo) {
+    if (cfg.manager) {   // 책임자는 "내가 처리함" 표시로 해결
+      enqueue({ op: 'mark', id: e.id, mgr: 'done', mgrNote: e.mgrNote || '', at: Date.now() }, T.resolvedMsg);
+      return;
+    }
+    enqueue({ op: 'update', id: e.id, office: cfg.office, text: e.text, note: e.note || '', handler: e.handler || '',
+              status: todo ? 'todo' : 'done', editedAt: Date.now() }, todo ? T.todoMsg : T.resolvedMsg);
+  }
+
   var loadSeq = 0;
   function loadLog() {
     var seq = ++loadSeq;
     server.loaded = server.entries.length > 0; server.error = '';
     renderLog();
-    return api('list', { view: view.office, date: view.open ? 'open' : view.date }).then(function (data) {
+    return api('list', { view: view.office, date: view.mode === 'day' ? view.date : view.mode, days: view.days, q: view.q }).then(function (data) {
       if (seq !== loadSeq) return;
       server.loaded = true;
       if (!data.ok) { server.entries = []; server.error = (data.error === 'auth' || data.error === 'notallowed') ? T.configErr : T.loadFail; renderLog(); return; }
@@ -702,6 +793,7 @@
       if (changed) { store(CFG_KEY, cfg); $('title').textContent = cfg.officeName || T.title; }
       server.entries = data.entries || [];
       server.openCount = data.openCount || 0;
+      server.capped = !!data.capped;
       renderLog();
     }).catch(function () { if (seq !== loadSeq) return; server.loaded = true; server.error = T.loadFail; renderLog(); });
   }

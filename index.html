@@ -37,10 +37,17 @@
   header { display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; background: var(--navy); color: #fff; }
   header h1 { margin: 0; font-size: 1.35rem; }
   #net { font-size: .85rem; padding: 4px 12px; border-radius: 999px; background: var(--err); display: none; }
-  main { display: flex; flex-wrap: wrap; gap: 24px; padding: 24px; max-width: 1280px; margin: 0 auto; align-items: flex-start; }
+  main { display: flex; flex-wrap: wrap; gap: 24px; padding: 24px; max-width: 1720px; margin: 0 auto; align-items: flex-start; }
   .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
   #recordPanel { flex: 1 1 360px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; }
-  #logPanel { flex: 1.4 1 460px; }
+  #logPanel { flex: 1.4 1 440px; }
+  #histPanel { flex: 1.4 1 440px; border-color: #b9c7d6; background: #fbfcfe; }
+  .hist-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .hist-head h2 { margin: 0; font-size: 1.25rem; }
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: 90vw; padding: 12px 20px; border-radius: 12px;
+    background: var(--navy); color: #fff; font-size: 1.05rem; z-index: 20; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
+  #toast.err { background: var(--err); } #toast.warn { background: #a36a00; }
+  #verWarn { margin: 16px 24px 0; padding: 12px 16px; border: 2px solid var(--err); border-radius: 12px; background: #fff; color: var(--err); font-weight: 700; }
   .rec-btn { width: 230px; height: 230px; border-radius: 50%; border: none; background: var(--red); color: #fff;
     font-size: 1.35rem; font-weight: 700; line-height: 1.35; box-shadow: 0 6px 0 var(--red-dark); padding: 24px; white-space: pre-line; }
   .rec-btn:active { transform: translateY(3px); box-shadow: 0 3px 0 var(--red-dark); }
@@ -75,26 +82,26 @@
   .date-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
   .hist-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
   .hist-bar input { flex: 1 1 180px; font: inherit; font-size: 1rem; padding: 10px 14px; border: 2px solid var(--line); border-radius: 999px; }
-  #log li.dayhead { margin-top: 10px; padding: 8px 2px 4px; font-weight: 700; font-size: 1.05rem; color: var(--navy); border-bottom: 2px solid var(--navy); }
-  #log li.summary { color: var(--quiet); font-size: .95rem; padding: 4px 2px 8px; }
+  .log li.dayhead { margin-top: 10px; padding: 8px 2px 4px; font-weight: 700; font-size: 1.05rem; color: var(--navy); border-bottom: 2px solid var(--navy); }
+  .log li.summary { color: var(--quiet); font-size: .95rem; padding: 4px 2px 8px; }
   .date-bar .label { font-size: 1.2rem; font-weight: 700; min-width: 8.5em; text-align: center; }
   .arrow { font-size: 1.1rem; width: 52px; height: 48px; border-radius: 12px; border: 2px solid var(--navy); background: #fff; color: var(--navy); }
   .arrow:disabled { opacity: .3; }
-  #log { list-style: none; margin: 0; padding: 0; }
-  #log li.entry { border-top: 1px solid var(--line); padding: 14px 2px; }
-  #log .meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
-  #log .time { font-weight: 700; font-size: 1.05rem; }
+  .log { list-style: none; margin: 0; padding: 0; }
+  .log li.entry { border-top: 1px solid var(--line); padding: 14px 2px; }
+  .log .meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
+  .log .time { font-weight: 700; font-size: 1.05rem; }
   .chip { font-size: .8rem; padding: 3px 10px; border-radius: 999px; background: #eee; color: #333; }
   .chip.todo { background: var(--todo-bg); color: #7a4f00; font-weight: 700; }
   .chip.done { background: var(--done-bg); color: var(--green-dark); font-weight: 700; }
   .chip.office { background: #e7f1fb; color: #1d4e89; }
   .chip.wait { background: #fff; border: 1px dashed var(--warn); color: var(--warn); }
-  #log .text { line-height: 1.5; white-space: pre-wrap; }
-  #log .note { margin-top: 6px; padding: 8px 12px; background: #f3f6f9; border-left: 4px solid #8aa1b8; border-radius: 6px; white-space: pre-wrap; line-height: 1.45; }
-  #log .edited { color: var(--quiet); font-size: .8rem; margin-top: 4px; }
-  #log .actions { display: flex; gap: 8px; margin-top: 8px; }
-  #log .actions .small-btn { font-size: .9rem; padding: 7px 14px; }
-  #log .empty { color: var(--quiet); padding: 14px 2px; border-top: 1px solid var(--line); }
+  .log .text { line-height: 1.5; white-space: pre-wrap; }
+  .log .note { margin-top: 6px; padding: 8px 12px; background: #f3f6f9; border-left: 4px solid #8aa1b8; border-radius: 6px; white-space: pre-wrap; line-height: 1.45; }
+  .log .edited { color: var(--quiet); font-size: .8rem; margin-top: 4px; }
+  .log .actions { display: flex; gap: 8px; margin-top: 8px; }
+  .log .actions .small-btn { font-size: .9rem; padding: 7px 14px; }
+  .log .empty { color: var(--quiet); padding: 14px 2px; border-top: 1px solid var(--line); }
 
   #modal { position: fixed; inset: 0; background: rgba(20, 24, 30, .55); display: flex; align-items: flex-start; justify-content: center; padding: 24px; overflow-y: auto; z-index: 10; }
   #modal .sheet { background: #fff; border-radius: 16px; padding: 24px; width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 10px; }
@@ -118,7 +125,7 @@
   .seg button.on[data-s="seen"] { border-color: #1d4e89; background: #1d4e89; color: #fff; }
   .chip.mgr-seen { background: #e7f1fb; color: #1d4e89; font-weight: 700; }
   .chip.mgr-done { background: #1d4e89; color: #fff; font-weight: 700; }
-  #log .mgrnote { margin-top: 6px; padding: 8px 12px; background: #eef4fb; border-left: 4px solid #1d4e89; border-radius: 6px; white-space: pre-wrap; line-height: 1.45; }
+  .log .mgrnote { margin-top: 6px; padding: 8px 12px; background: #eef4fb; border-left: 4px solid #1d4e89; border-radius: 6px; white-space: pre-wrap; line-height: 1.45; }
   .mic.on { background: var(--red); border-color: var(--red); color: #fff; }
 
   #gear { position: fixed; right: 10px; bottom: 10px; border: none; background: transparent; color: #b5b0a6; font-size: 1.4rem; }
@@ -137,6 +144,7 @@
   <span id="net"></span>
 </header>
 
+<div id="verWarn" hidden></div>
 <main id="app" hidden>
   <section class="panel" id="recordPanel">
     <button class="rec-btn" id="recBtn" type="button"></button>
@@ -169,14 +177,19 @@
       <button class="arrow" id="nextDay" type="button" aria-label="다음 날">▶</button>
       <button class="small-btn" id="todayBtn" type="button"></button>
     </div>
-    <div class="hist-bar" id="histBar" hidden>
+    <ul id="log" class="log"></ul>
+  </section>
+
+  <section class="panel" id="histPanel" hidden>
+    <div class="hist-head"><h2 id="histTitle"></h2><button class="small-btn" id="histClose" type="button">✕</button></div>
+    <div class="hist-bar" id="histBar">
       <button class="small-btn" type="button" data-days="7"></button>
       <button class="small-btn" type="button" data-days="30"></button>
       <button class="small-btn" type="button" data-days="90"></button>
       <input id="histQ" type="search" autocomplete="off">
       <button class="small-btn primary" id="histGo" type="button"></button>
     </div>
-    <ul id="log"></ul>
+    <ul id="histLog" class="log"></ul>
   </section>
 </main>
 
@@ -238,6 +251,7 @@
 </div>
 
 <button id="gear" type="button" aria-label="설정">⚙</button>
+<div id="toast" hidden></div>
 
 <script>
 (function () {
@@ -276,6 +290,8 @@
       netErr: '음성 인식에 인터넷이 필요해요. 연결을 확인해 주세요.',
       wd: ['일', '월', '화', '수', '목', '금', '토'],
       date: function (y, m, d, w) { return m + '월 ' + d + '일 (' + w + ')'; },
+      rejected: '저장되지 않았어요. 서버 코드가 최신인지 확인해 주세요.',
+      oldServer: '서버 코드(Code.gs)가 예전 버전이에요. Apps Script에 새 Code.gs를 붙여 넣고 [배포 → 배포 관리 → 연필 → 새 버전 → 배포]를 해 주세요. 웹 앱 주소가 바뀌지 않게 "새 배포"는 누르지 마세요.',
       resolve: '✅ 해결됨', toTodo: '📌 할 일로', resolvedMsg: '해결됨으로 표시했습니다 ✓', todoMsg: '처리할 일로 표시했습니다 ✓',
       mgrSeen: function (n) { return '👀 ' + n + ' 확인함'; }, mgrDone: function (n) { return '✅ ' + n + ' 처리함'; },
       mgrBtn: '✔ 확인 표시', mgrTitle: '확인 표시 · 사무실에 보입니다', mgrOpts: { '': '표시 없음', seen: '확인함', done: '내가 처리함' },
@@ -315,6 +331,8 @@
       netErr: 'La reconnaissance vocale a besoin d’internet. Vérifiez la connexion.',
       wd: ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'],
       date: function (y, m, d, w) { return w + ' ' + d + '/' + m; },
+      rejected: 'Non enregistré. Prévenez le responsable.',
+      oldServer: 'Le serveur n’est pas à jour. Prévenez le responsable.',
       resolve: '✅ Résolu', toTodo: '📌 À traiter', resolvedMsg: 'Marqué comme résolu ✓', todoMsg: 'Marqué « à traiter » ✓',
       mgrSeen: function (n) { return '👀 Vu par ' + n; }, mgrDone: function (n) { return '✅ Traité par ' + n; },
       mgrBtn: '✔ Marquer', mgrTitle: 'Marquer · visible par le bureau', mgrOpts: { '': 'Aucune marque', seen: 'Vu', done: 'Je m’en occupe / fait' },
@@ -461,7 +479,7 @@
           if (!data.ok) {
             if (data.error === 'auth' || data.error === 'notallowed') { result.failed = 'config'; break; }
             if (data.error === 'empty' || data.error === 'forbidden' || data.error === 'notfound' || data.error === 'action') {
-              queue.shift(); saveQueue(); continue;            // 다시 보내도 안 되는 것은 버림
+              queue.shift(); saveQueue(); result.rejected = true; continue;   // 다시 보내도 안 되는 것은 버리고 알림
             }
             result.failed = true; break;
           }
@@ -478,10 +496,10 @@
     queue.push(item); saveQueue(); renderLog();
     if (!cfg.view) setStatus(T.sending);
     flush().then(function (r) {
-      if (cfg.view) return;
-      if (r.failed === 'config') setStatus(T.configErr, 'err');
-      else if (r.failed) setStatus(T.queued, 'warn');
-      else setStatus(okMsg, 'ok');
+      var msg = r.rejected ? T.rejected : r.failed === 'config' ? T.configErr : r.failed ? T.queued : okMsg;
+      var kind = r.rejected || r.failed === 'config' ? 'err' : r.failed ? 'warn' : 'ok';
+      if (cfg.view) toast(msg, kind === 'ok' ? '' : kind); else setStatus(msg, kind);
+      if (r.rejected) loadLog();
     });
   }
   setInterval(function () { if (queue.length && navigator.onLine) flush(); }, 60000);
@@ -604,21 +622,20 @@
   // =========================================================
   // 기록 보기: 날짜별 / 다른 사무실 / 처리할 일
   // =========================================================
-  var view = { office: cfg.manager ? 'ALL' : cfg.office, date: ymd(new Date()), mode: 'day', days: 30, q: '' };   // mode: day | open | recent
-  var server = { entries: [], openCount: 0, loaded: false, error: '', capped: false };
-  $('histQ').placeholder = T.searchPh; $('histGo').textContent = T.searchGo;
-  Array.prototype.forEach.call(document.querySelectorAll('#histBar [data-days]'), function (b) {
-    var n = Number(b.getAttribute('data-days')); b.textContent = T.lastDays(n);
-    b.onclick = function () { view.days = n; server.entries = []; loadLog(); };
-  });
-  function runSearch() { view.q = $('histQ').value.trim(); server.entries = []; loadLog(); }
-  $('histGo').onclick = runSearch;
-  $('histQ').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') runSearch(); });
-  function setMode(m) { view.mode = view.mode === m ? 'day' : m; server.entries = []; loadLog(); }
-  function since() { var d = new Date(); d.setDate(d.getDate() - (view.days - 1)); return ymd(d); }
+  var view = { office: cfg.manager ? 'ALL' : cfg.office, date: ymd(new Date()), mode: 'day' };   // mode: day | open
+  var server = { entries: [], openCount: 0, loaded: false, error: '' };
+  var hist = { open: !!cfg.histOpen, days: 30, q: '', entries: [], loaded: false, error: '', capped: false };
 
   function officeName(code) { return (cfg.offices && cfg.offices[code]) || code; }
 
+  // ----- 토스트 알림 (보기 전용·책임자 화면에서도 보임) -----
+  var toastTimer = null;
+  function toast(msg, kind) {
+    var t = $('toast'); t.textContent = msg; t.className = kind || ''; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, kind === 'err' ? 7000 : 2500);
+  }
+
+  // ----- 위쪽 버튼 줄 -----
   function renderBars() {
     var bar = $('officeBar'); bar.textContent = '';
     var codes = cfg.manager ? ['ALL'].concat(Object.keys(cfg.offices || {}))
@@ -627,22 +644,18 @@
     codes.forEach(function (c) {
       var label = c === cfg.office ? T.ours : c === 'ALL' ? T.all : officeName(c);
       var b = el('button', 'small-btn' + (view.office === c ? ' on' : ''), label); b.type = 'button';
-      b.onclick = function () { view.office = c; server.entries = []; loadLog(); };
+      b.onclick = function () { view.office = c; server.entries = []; hist.entries = []; loadLog(); };
       bar.appendChild(b);
     });
-    var h = el('button', 'small-btn' + (view.mode === 'recent' ? ' on' : ''), '🗂 ' + T.hist); h.type = 'button';
+    var h = el('button', 'small-btn' + (hist.open ? ' on' : ''), '🗂 ' + T.hist); h.type = 'button';
     h.style.marginLeft = 'auto';
-    h.onclick = function () { setMode('recent'); };
+    h.onclick = function () { setHist(!hist.open); };
     bar.appendChild(h);
     var o = el('button', 'small-btn' + (view.mode === 'open' ? ' on' : ''), T.openOnly(Math.max(0, server.openCount + pendingOpenDelta()))); o.type = 'button';
-    o.onclick = function () { setMode('open'); };
+    o.onclick = function () { view.mode = view.mode === 'open' ? 'day' : 'open'; server.entries = []; loadLog(); };
     bar.appendChild(o);
 
     $('dateBar').hidden = view.mode !== 'day';
-    $('histBar').hidden = view.mode !== 'recent';
-    Array.prototype.forEach.call(document.querySelectorAll('#histBar [data-days]'), function (b) {
-      b.classList.toggle('on', Number(b.getAttribute('data-days')) === view.days);
-    });
     var d = parseYmd(view.date);
     $('dateLabel').textContent = T.date(d.getFullYear(), d.getMonth() + 1, d.getDate(), T.wd[d.getDay()]);
     var today = ymd(new Date());
@@ -653,6 +666,25 @@
   $('prevDay').onclick = function () { shiftDay(-1); };
   $('nextDay').onclick = function () { shiftDay(1); };
   $('todayBtn').onclick = function () { view.date = ymd(new Date()); server.entries = []; loadLog(); };
+
+  // ----- 오른쪽 "지난 기록" 칸 -----
+  $('histTitle').textContent = '🗂 ' + T.hist;
+  $('histQ').placeholder = T.searchPh; $('histGo').textContent = T.searchGo;
+  Array.prototype.forEach.call(document.querySelectorAll('#histBar [data-days]'), function (b) {
+    var n = Number(b.getAttribute('data-days')); b.textContent = T.lastDays(n);
+    b.onclick = function () { hist.days = n; hist.entries = []; loadHist(); };
+  });
+  function runSearch() { hist.q = $('histQ').value.trim(); hist.entries = []; loadHist(); }
+  $('histGo').onclick = runSearch;
+  $('histQ').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') runSearch(); });
+  $('histClose').onclick = function () { setHist(false); };
+  function setHist(on) {
+    hist.open = on; cfg.histOpen = on; store(CFG_KEY, cfg);
+    $('histPanel').hidden = !on;
+    renderBars();
+    if (on) { loadHist(); if (window.innerWidth < 900) $('histPanel').scrollIntoView({ behavior: 'smooth' }); }
+  }
+  function since() { var d = new Date(); d.setDate(d.getDate() - (hist.days - 1)); return ymd(d); }
 
   // 아직 서버에 안 간 변경(해결됨, 할 일로)을 "처리할 일" 숫자에 바로 반영
   function pendingOpenDelta() {
@@ -668,21 +700,18 @@
     return delta;
   }
 
-  function inView(e) {
-    if (view.office !== 'ALL' && e.officeCode !== view.office) return false;
-    if (view.mode === 'open') return e.status === 'todo';
-    if (view.mode === 'recent') {
-      if (e.date < since()) return false;
-      if (!view.q) return true;
-      var q = view.q.toLowerCase();
-      return [e.text, e.note, e.author, e.handler, e.mgrNote].some(function (x) { return String(x || '').toLowerCase().indexOf(q) >= 0; });
-    }
-    return e.date === view.date;
+  function officeOk(e) { return view.office === 'ALL' || e.officeCode === view.office; }
+  function inView(e) { return officeOk(e) && (view.mode === 'open' ? e.status === 'todo' : e.date === view.date); }
+  function inHist(e) {
+    if (!officeOk(e) || e.date < since()) return false;
+    if (!hist.q) return true;
+    var q = hist.q.toLowerCase();
+    return [e.text, e.note, e.author, e.handler, e.mgrNote].some(function (x) { return String(x || '').toLowerCase().indexOf(q) >= 0; });
   }
 
   // 서버 기록 + 아직 못 보낸 기록/고침을 합쳐서 보여줌
-  function mergedEntries() {
-    var list = server.entries.map(function (e) { return Object.assign({}, e); });
+  function merged(base, keep) {
+    var list = base.map(function (e) { return Object.assign({}, e); });
     queue.forEach(function (q) {
       if (q.op === 'add') {
         if (!list.some(function (e) { return e.id === q.id; })) {
@@ -700,70 +729,87 @@
         list.forEach(function (e) { if (e.id === q.id) { if (q.text !== e.text || (q.note || '') !== (e.note || '')) e.edited = hm(q.editedAt); e.text = q.text; e.status = q.status; e.note = q.note; e.handler = q.handler || ''; e.pending = true; } });
       }
     });
-    return list.filter(inView).sort(function (a, b) { return (b.date + b.time).localeCompare(a.date + a.time); });
+    return list.filter(keep).sort(function (a, b) { return (b.date + b.time).localeCompare(a.date + a.time); });
+  }
+
+  // 기록 한 줄 (오늘 일지와 지난 기록에서 같이 씀)
+  function entryLi(e, withDate) {
+    var li = el('li', 'entry');
+    var meta = el('div', 'meta');
+    meta.appendChild(el('span', 'time', withDate ? e.date.slice(5).replace('-', '/') + ' ' + e.time : e.time));
+    if (view.office !== cfg.office) meta.appendChild(el('span', 'chip office', e.officeName || officeName(e.officeCode)));
+    if (e.status) meta.appendChild(el('span', 'chip ' + e.status, T.st[e.status]));
+    if (e.author) meta.appendChild(el('span', 'chip who-chip', T.author(e.author)));
+    if (e.mgr === 'seen') meta.appendChild(el('span', 'chip mgr-seen', T.mgrSeen(cfg.managerName || '')));
+    if (e.mgr === 'done') meta.appendChild(el('span', 'chip mgr-done', T.mgrDone(cfg.managerName || '')));
+    if (e.pending) meta.appendChild(el('span', 'chip wait', T.waiting));
+    li.appendChild(meta);
+    li.appendChild(el('div', 'text', e.text));
+    if (e.note) li.appendChild(el('div', 'note', (e.handler ? T.handled(e.handler) : T.notePrefix) + e.note));
+    else if (e.handler) li.appendChild(el('div', 'note', T.handledOnly(e.handler)));
+    if (e.mgrNote) li.appendChild(el('div', 'mgrnote', (cfg.managerName || '') + ': ' + e.mgrNote));
+    if (e.edited) li.appendChild(el('div', 'edited', T.edited(e.edited.length > 5 ? e.edited.slice(5).replace('-', '/') : e.edited)));
+    var act = el('div', 'actions');
+    if (e.status === 'todo' && (cfg.manager || e.officeCode === cfg.office)) {
+      var rs = el('button', 'small-btn resolve', T.resolve); rs.type = 'button';
+      rs.onclick = function () { setTodo(e, false); };
+      act.appendChild(rs);
+    } else if (!e.status && !cfg.manager && e.officeCode === cfg.office) {
+      var td = el('button', 'small-btn totodo', T.toTodo); td.type = 'button';
+      td.onclick = function () { setTodo(e, true); };
+      act.appendChild(td);
+    }
+    if (cfg.manager) {
+      var mb = el('button', 'small-btn', T.mgrBtn); mb.type = 'button';
+      mb.onclick = function () { openMgr(e); };
+      act.appendChild(mb);
+    } else if (e.officeCode === cfg.office) {
+      var eb = el('button', 'small-btn', T.edit); eb.type = 'button';
+      eb.onclick = function () { openEdit(e); };
+      act.appendChild(eb);
+    }
+    if ('speechSynthesis' in window) {
+      var rb = el('button', 'small-btn', T.read); rb.type = 'button';
+      rb.onclick = function () {
+        speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(e.text + (e.note ? '. ' + (e.handler ? T.handled(e.handler) : T.notePrefix) + e.note : '')); u.lang = LANG; speechSynthesis.speak(u);
+      };
+      act.appendChild(rb);
+    }
+    li.appendChild(act);
+    return li;
   }
 
   function renderLog() {
     renderBars();
     var ul = $('log'); ul.textContent = '';
-    var list = mergedEntries();
+    var list = merged(server.entries, inView);
     if (!list.length) {
-      ul.appendChild(el('li', 'empty', server.error || (!server.loaded ? T.loading
-        : view.mode === 'open' ? T.emptyOpen : view.mode === 'recent' ? T.emptyHist : T.empty)));
-      return;
+      ul.appendChild(el('li', 'empty', server.error || (!server.loaded ? T.loading : view.mode === 'open' ? T.emptyOpen : T.empty)));
+    } else {
+      if (server.error) ul.appendChild(el('li', 'empty', server.error));
+      list.forEach(function (e) { ul.appendChild(entryLi(e, view.mode === 'open')); });
     }
-    if (server.error) ul.appendChild(el('li', 'empty', server.error));
-    if (view.mode === 'recent') ul.appendChild(el('li', 'summary', T.histSum(list.length, view.days, view.q) + (server.capped ? ' ' + T.capped : '')));
+    renderHist();
+  }
+
+  function renderHist() {
+    if (!hist.open) return;
+    Array.prototype.forEach.call(document.querySelectorAll('#histBar [data-days]'), function (b) {
+      b.classList.toggle('on', Number(b.getAttribute('data-days')) === hist.days);
+    });
+    var ul = $('histLog'); ul.textContent = '';
+    var list = merged(hist.entries, inHist);
+    if (!list.length) { ul.appendChild(el('li', 'empty', hist.error || (!hist.loaded ? T.loading : T.emptyHist))); return; }
+    if (hist.error) ul.appendChild(el('li', 'empty', hist.error));
+    ul.appendChild(el('li', 'summary', T.histSum(list.length, hist.days, hist.q) + (hist.capped ? ' ' + T.capped : '')));
     var lastDay = '';
     list.forEach(function (e) {
-      if (view.mode === 'recent' && e.date !== lastDay) {      // 날짜별로 묶어서 보여 줌
+      if (e.date !== lastDay) {      // 날짜별로 묶어서 보여 줌
         lastDay = e.date; var dd = parseYmd(e.date);
         ul.appendChild(el('li', 'dayhead', T.date(dd.getFullYear(), dd.getMonth() + 1, dd.getDate(), T.wd[dd.getDay()])));
       }
-      var li = el('li', 'entry');
-      var meta = el('div', 'meta');
-      meta.appendChild(el('span', 'time', view.mode === 'open' ? e.date.slice(5).replace('-', '/') + ' ' + e.time : e.time));
-      if (view.office !== cfg.office || view.mode !== 'day' && view.office === 'ALL') meta.appendChild(el('span', 'chip office', e.officeName || officeName(e.officeCode)));
-      if (e.status) meta.appendChild(el('span', 'chip ' + e.status, T.st[e.status]));
-      if (e.author) meta.appendChild(el('span', 'chip who-chip', T.author(e.author)));
-      if (e.mgr === 'seen') meta.appendChild(el('span', 'chip mgr-seen', T.mgrSeen(cfg.managerName || '')));
-      if (e.mgr === 'done') meta.appendChild(el('span', 'chip mgr-done', T.mgrDone(cfg.managerName || '')));
-      if (e.pending) meta.appendChild(el('span', 'chip wait', T.waiting));
-      li.appendChild(meta);
-      li.appendChild(el('div', 'text', e.text));
-      if (e.note) li.appendChild(el('div', 'note', (e.handler ? T.handled(e.handler) : T.notePrefix) + e.note));
-      else if (e.handler) li.appendChild(el('div', 'note', T.handledOnly(e.handler)));
-      if (e.mgrNote) li.appendChild(el('div', 'mgrnote', (cfg.managerName || '') + ': ' + e.mgrNote));
-      if (e.edited) li.appendChild(el('div', 'edited', T.edited(e.edited.length > 5 ? e.edited.slice(5).replace('-', '/') : e.edited)));
-      var act = el('div', 'actions');
-      if (e.status === 'todo' && (cfg.manager || e.officeCode === cfg.office)) {
-        var rs = el('button', 'small-btn resolve', T.resolve); rs.type = 'button';
-        rs.onclick = function () { setTodo(e, false); };
-        act.appendChild(rs);
-      } else if (!e.status && !cfg.manager && e.officeCode === cfg.office) {
-        var td = el('button', 'small-btn totodo', T.toTodo); td.type = 'button';
-        td.onclick = function () { setTodo(e, true); };
-        act.appendChild(td);
-      }
-      if (cfg.manager) {
-        var mb = el('button', 'small-btn', T.mgrBtn); mb.type = 'button';
-        mb.onclick = function () { openMgr(e); };
-        act.appendChild(mb);
-      } else if (e.officeCode === cfg.office) {
-        var eb = el('button', 'small-btn', T.edit); eb.type = 'button';
-        eb.onclick = function () { openEdit(e); };
-        act.appendChild(eb);
-      }
-      if ('speechSynthesis' in window) {
-        var rb = el('button', 'small-btn', T.read); rb.type = 'button';
-        rb.onclick = function () {
-          speechSynthesis.cancel();
-          var u = new SpeechSynthesisUtterance(e.text + (e.note ? '. ' + (e.handler ? T.handled(e.handler) : T.notePrefix) + e.note : '')); u.lang = LANG; speechSynthesis.speak(u);
-        };
-        act.appendChild(rb);
-      }
-      li.appendChild(act);
-      ul.appendChild(li);
+      ul.appendChild(entryLi(e, false));
     });
   }
 
@@ -777,25 +823,53 @@
               status: todo ? 'todo' : 'done', editedAt: Date.now() }, todo ? T.todoMsg : T.resolvedMsg);
   }
 
+  // 서버 코드가 이 화면과 같은 버전인지 확인
+  var SERVER_VERSION = '2026-12-11c';
+  function checkVersion(data) {
+    var w = $('verWarn');
+    w.hidden = data.version === SERVER_VERSION;
+    if (!w.hidden) w.textContent = '⚠️ ' + T.oldServer;
+  }
+
+  function syncInfo(data) {
+    var changed = false;
+    ['offices', 'staff', 'officeName', 'lang', 'manager', 'managerName'].forEach(function (k) {
+      if (data[k] !== undefined && JSON.stringify(data[k]) !== JSON.stringify(cfg[k])) { cfg[k] = data[k]; changed = true; }
+    });
+    if (changed) { store(CFG_KEY, cfg); $('title').textContent = cfg.officeName || T.title; }
+  }
+
   var loadSeq = 0;
   function loadLog() {
     var seq = ++loadSeq;
     server.loaded = server.entries.length > 0; server.error = '';
     renderLog();
-    return api('list', { view: view.office, date: view.mode === 'day' ? view.date : view.mode, days: view.days, q: view.q }).then(function (data) {
+    if (hist.open) loadHist();
+    return api('list', { view: view.office, date: view.mode === 'open' ? 'open' : view.date }).then(function (data) {
       if (seq !== loadSeq) return;
       server.loaded = true;
       if (!data.ok) { server.entries = []; server.error = (data.error === 'auth' || data.error === 'notallowed') ? T.configErr : T.loadFail; renderLog(); return; }
-      var changed = false;
-      ['offices', 'staff', 'officeName', 'lang', 'manager', 'managerName'].forEach(function (k) {
-        if (data[k] !== undefined && JSON.stringify(data[k]) !== JSON.stringify(cfg[k])) { cfg[k] = data[k]; changed = true; }
-      });
-      if (changed) { store(CFG_KEY, cfg); $('title').textContent = cfg.officeName || T.title; }
+      checkVersion(data); syncInfo(data);
       server.entries = data.entries || [];
       server.openCount = data.openCount || 0;
-      server.capped = !!data.capped;
       renderLog();
     }).catch(function () { if (seq !== loadSeq) return; server.loaded = true; server.error = T.loadFail; renderLog(); });
+  }
+
+  var histSeq = 0;
+  function loadHist() {
+    var seq = ++histSeq;
+    hist.loaded = hist.entries.length > 0; hist.error = '';
+    renderHist();
+    return api('list', { view: view.office, date: 'recent', days: hist.days, q: hist.q }).then(function (data) {
+      if (seq !== histSeq) return;
+      hist.loaded = true;
+      if (!data.ok) { hist.entries = []; hist.error = T.loadFail; renderHist(); return; }
+      checkVersion(data);
+      if (data.date !== 'recent') { hist.entries = []; hist.error = T.oldServer; renderHist(); return; }   // 예전 서버 코드
+      hist.entries = data.entries || []; hist.capped = !!data.capped;
+      renderHist();
+    }).catch(function () { if (seq !== histSeq) return; hist.loaded = true; hist.error = T.loadFail; renderHist(); });
   }
 
   // ----- 고치기 · 처리 상황 창 -----
@@ -881,6 +955,7 @@
   };
 
   // ----- 시작 -----
+  $('histPanel').hidden = !hist.open;
   loadLog();
   if (queue.length) flush();
   function idle() { return !mainDict.on && $('modal').hidden && $('mgrModal').hidden; }

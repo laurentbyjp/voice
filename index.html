@@ -43,7 +43,7 @@
   #logPanel { flex: 1.4 1 440px; }
   #histPanel { flex: 1.4 1 440px; border-color: #b9c7d6; background: #fbfcfe; }
   .hist-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-  .hist-head h2 { margin: 0; font-size: 1.25rem; }
+  .hist-head .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
   #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: 90vw; padding: 12px 20px; border-radius: 12px;
     background: var(--navy); color: #fff; font-size: 1.05rem; z-index: 20; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
   #toast.err { background: var(--err); } #toast.warn { background: #a36a00; }
@@ -181,7 +181,13 @@
   </section>
 
   <section class="panel" id="histPanel" hidden>
-    <div class="hist-head"><h2 id="histTitle"></h2><button class="small-btn" id="histClose" type="button">✕</button></div>
+    <div class="hist-head">
+      <div class="tabs" id="sideTabs">
+        <button class="small-btn" type="button" data-tab="todo" id="tabTodo"></button>
+        <button class="small-btn" type="button" data-tab="hist" id="tabHist"></button>
+      </div>
+      <button class="small-btn" id="histClose" type="button">✕</button>
+    </div>
     <div class="hist-bar" id="histBar">
       <button class="small-btn" type="button" data-days="7"></button>
       <button class="small-btn" type="button" data-days="30"></button>
@@ -622,9 +628,11 @@
   // =========================================================
   // 기록 보기: 날짜별 / 다른 사무실 / 처리할 일
   // =========================================================
-  var view = { office: cfg.manager ? 'ALL' : cfg.office, date: ymd(new Date()), mode: 'day' };   // mode: day | open
+  var view = { office: cfg.manager ? 'ALL' : cfg.office, date: ymd(new Date()) };
   var server = { entries: [], openCount: 0, loaded: false, error: '' };
-  var hist = { open: !!cfg.histOpen, days: 30, q: '', entries: [], loaded: false, error: '', capped: false };
+  // 오른쪽 칸: tab = 'todo'(처리할 일) | 'hist'(지난 기록)
+  var hist = { open: !!cfg.sideOpen, tab: cfg.sideTab === 'hist' ? 'hist' : 'todo', days: 30, q: '', entries: [], loaded: false, error: '', capped: false };
+  var todo = { entries: [], loaded: false, error: '' };
 
   function officeName(code) { return (cfg.offices && cfg.offices[code]) || code; }
 
@@ -644,18 +652,20 @@
     codes.forEach(function (c) {
       var label = c === cfg.office ? T.ours : c === 'ALL' ? T.all : officeName(c);
       var b = el('button', 'small-btn' + (view.office === c ? ' on' : ''), label); b.type = 'button';
-      b.onclick = function () { view.office = c; server.entries = []; hist.entries = []; loadLog(); };
+      b.onclick = function () { view.office = c; server.entries = []; hist.entries = []; todo.entries = []; loadLog(); };
       bar.appendChild(b);
     });
-    var h = el('button', 'small-btn' + (hist.open ? ' on' : ''), '🗂 ' + T.hist); h.type = 'button';
-    h.style.marginLeft = 'auto';
-    h.onclick = function () { setHist(!hist.open); };
-    bar.appendChild(h);
-    var o = el('button', 'small-btn' + (view.mode === 'open' ? ' on' : ''), T.openOnly(Math.max(0, server.openCount + pendingOpenDelta()))); o.type = 'button';
-    o.onclick = function () { view.mode = view.mode === 'open' ? 'day' : 'open'; server.entries = []; loadLog(); };
+    var openLabel = T.openOnly(Math.max(0, server.openCount + pendingOpenDelta()));
+    var o = el('button', 'small-btn' + (hist.open && hist.tab === 'todo' ? ' on' : ''), openLabel); o.type = 'button';
+    o.style.marginLeft = 'auto';
+    o.onclick = function () { toggleSide('todo'); };
     bar.appendChild(o);
-
-    $('dateBar').hidden = view.mode !== 'day';
+    var h = el('button', 'small-btn' + (hist.open && hist.tab === 'hist' ? ' on' : ''), '🗂 ' + T.hist); h.type = 'button';
+    h.onclick = function () { toggleSide('hist'); };
+    bar.appendChild(h);
+    $('tabTodo').textContent = openLabel; $('tabHist').textContent = '🗂 ' + T.hist;
+    $('tabTodo').classList.toggle('on', hist.tab === 'todo'); $('tabHist').classList.toggle('on', hist.tab === 'hist');
+    $('histBar').hidden = hist.tab !== 'hist';
     var d = parseYmd(view.date);
     $('dateLabel').textContent = T.date(d.getFullYear(), d.getMonth() + 1, d.getDate(), T.wd[d.getDay()]);
     var today = ymd(new Date());
@@ -668,7 +678,6 @@
   $('todayBtn').onclick = function () { view.date = ymd(new Date()); server.entries = []; loadLog(); };
 
   // ----- 오른쪽 "지난 기록" 칸 -----
-  $('histTitle').textContent = '🗂 ' + T.hist;
   $('histQ').placeholder = T.searchPh; $('histGo').textContent = T.searchGo;
   Array.prototype.forEach.call(document.querySelectorAll('#histBar [data-days]'), function (b) {
     var n = Number(b.getAttribute('data-days')); b.textContent = T.lastDays(n);
@@ -677,19 +686,23 @@
   function runSearch() { hist.q = $('histQ').value.trim(); hist.entries = []; loadHist(); }
   $('histGo').onclick = runSearch;
   $('histQ').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') runSearch(); });
-  $('histClose').onclick = function () { setHist(false); };
-  function setHist(on) {
-    hist.open = on; cfg.histOpen = on; store(CFG_KEY, cfg);
+  $('histClose').onclick = function () { setSide(false, hist.tab); };
+  $('tabTodo').onclick = function () { setSide(true, 'todo'); };
+  $('tabHist').onclick = function () { setSide(true, 'hist'); };
+  function toggleSide(tab) { setSide(!(hist.open && hist.tab === tab), tab); }
+  function setSide(on, tab) {
+    var wasOpen = hist.open;
+    hist.open = on; hist.tab = tab; cfg.sideOpen = on; cfg.sideTab = tab; store(CFG_KEY, cfg);
     $('histPanel').hidden = !on;
-    renderBars();
-    if (on) { loadHist(); if (window.innerWidth < 900) $('histPanel').scrollIntoView({ behavior: 'smooth' }); }
+    renderBars(); renderHist();
+    if (on) { loadSide(); if (!wasOpen && window.innerWidth < 900) $('histPanel').scrollIntoView({ behavior: 'smooth' }); }
   }
   function since() { var d = new Date(); d.setDate(d.getDate() - (hist.days - 1)); return ymd(d); }
 
   // 아직 서버에 안 간 변경(해결됨, 할 일로)을 "처리할 일" 숫자에 바로 반영
   function pendingOpenDelta() {
     var delta = 0, now = {};
-    server.entries.forEach(function (e) { now[e.id] = e.status; });
+    server.entries.concat(todo.entries, hist.entries).forEach(function (e) { now[e.id] = e.status; });
     queue.forEach(function (q) {
       if (q.op === 'add') { if (q.status === 'todo' && !(q.id in now)) { delta++; now[q.id] = 'todo'; } return; }
       if (!(q.id in now)) return;
@@ -701,7 +714,8 @@
   }
 
   function officeOk(e) { return view.office === 'ALL' || e.officeCode === view.office; }
-  function inView(e) { return officeOk(e) && (view.mode === 'open' ? e.status === 'todo' : e.date === view.date); }
+  function inView(e) { return officeOk(e) && e.date === view.date; }
+  function inTodo(e) { return officeOk(e) && e.status === 'todo'; }
   function inHist(e) {
     if (!officeOk(e) || e.date < since()) return false;
     if (!hist.q) return true;
@@ -785,16 +799,25 @@
     var ul = $('log'); ul.textContent = '';
     var list = merged(server.entries, inView);
     if (!list.length) {
-      ul.appendChild(el('li', 'empty', server.error || (!server.loaded ? T.loading : view.mode === 'open' ? T.emptyOpen : T.empty)));
+      ul.appendChild(el('li', 'empty', server.error || (!server.loaded ? T.loading : T.empty)));
     } else {
       if (server.error) ul.appendChild(el('li', 'empty', server.error));
-      list.forEach(function (e) { ul.appendChild(entryLi(e, view.mode === 'open')); });
+      list.forEach(function (e) { ul.appendChild(entryLi(e, false)); });
     }
     renderHist();
   }
 
   function renderHist() {
     if (!hist.open) return;
+    renderBars();
+    if (hist.tab === 'todo') {
+      var tu = $('histLog'); tu.textContent = '';
+      var tl = merged(todo.entries, inTodo);
+      if (!tl.length) { tu.appendChild(el('li', 'empty', todo.error || (!todo.loaded ? T.loading : T.emptyOpen))); return; }
+      if (todo.error) tu.appendChild(el('li', 'empty', todo.error));
+      tl.forEach(function (e) { tu.appendChild(entryLi(e, true)); });
+      return;
+    }
     Array.prototype.forEach.call(document.querySelectorAll('#histBar [data-days]'), function (b) {
       b.classList.toggle('on', Number(b.getAttribute('data-days')) === hist.days);
     });
@@ -844,8 +867,8 @@
     var seq = ++loadSeq;
     server.loaded = server.entries.length > 0; server.error = '';
     renderLog();
-    if (hist.open) loadHist();
-    return api('list', { view: view.office, date: view.mode === 'open' ? 'open' : view.date }).then(function (data) {
+    if (hist.open) loadSide();
+    return api('list', { view: view.office, date: view.date }).then(function (data) {
       if (seq !== loadSeq) return;
       server.loaded = true;
       if (!data.ok) { server.entries = []; server.error = (data.error === 'auth' || data.error === 'notallowed') ? T.configErr : T.loadFail; renderLog(); return; }
@@ -854,6 +877,24 @@
       server.openCount = data.openCount || 0;
       renderLog();
     }).catch(function () { if (seq !== loadSeq) return; server.loaded = true; server.error = T.loadFail; renderLog(); });
+  }
+
+  function loadSide() { return hist.tab === 'todo' ? loadTodo() : loadHist(); }
+
+  var todoSeq = 0;
+  function loadTodo() {
+    var seq = ++todoSeq;
+    todo.loaded = todo.entries.length > 0; todo.error = '';
+    renderHist();
+    return api('list', { view: view.office, date: 'open' }).then(function (data) {
+      if (seq !== todoSeq) return;
+      todo.loaded = true;
+      if (!data.ok) { todo.entries = []; todo.error = T.loadFail; renderHist(); return; }
+      checkVersion(data);
+      todo.entries = data.entries || [];
+      server.openCount = data.openCount || 0;
+      renderHist();
+    }).catch(function () { if (seq !== todoSeq) return; todo.loaded = true; todo.error = T.loadFail; renderHist(); });
   }
 
   var histSeq = 0;

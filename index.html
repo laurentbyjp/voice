@@ -656,13 +656,15 @@
       bar.appendChild(b);
     });
     var openLabel = T.openOnly(Math.max(0, server.openCount + pendingOpenDelta()));
-    var o = el('button', 'small-btn' + (hist.open && hist.tab === 'todo' ? ' on' : ''), openLabel); o.type = 'button';
-    o.style.marginLeft = 'auto';
-    o.onclick = function () { toggleSide('todo'); };
-    bar.appendChild(o);
-    var h = el('button', 'small-btn' + (hist.open && hist.tab === 'hist' ? ' on' : ''), '🗂 ' + T.hist); h.type = 'button';
-    h.onclick = function () { toggleSide('hist'); };
-    bar.appendChild(h);
+    if (!hist.open) {   // 오른쪽 칸이 열려 있으면 그 칸의 탭으로 바꾸므로 왼쪽 버튼은 숨김
+      var o = el('button', 'small-btn', openLabel); o.type = 'button';
+      o.style.marginLeft = 'auto';
+      o.onclick = function () { toggleSide('todo'); };
+      bar.appendChild(o);
+      var h = el('button', 'small-btn', '🗂 ' + T.hist); h.type = 'button';
+      h.onclick = function () { toggleSide('hist'); };
+      bar.appendChild(h);
+    }
     $('tabTodo').textContent = openLabel; $('tabHist').textContent = '🗂 ' + T.hist;
     $('tabTodo').classList.toggle('on', hist.tab === 'todo'); $('tabHist').classList.toggle('on', hist.tab === 'hist');
     $('histBar').hidden = hist.tab !== 'hist';
